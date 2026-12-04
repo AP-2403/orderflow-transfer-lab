@@ -1,0 +1,120 @@
+# DEBUG RUN, approved 2026-08-14: one full epoch of dev_small over the ENTIRE
+# 37.57M-event training split. Direct test of the data-volume diagnosis behind the
+# Week-3 gate failure (model 6.9328 vs bar 6.6455, test split).
+#
+# THE ISOLATED VARIABLE IS DATA VOLUME. Same 11.2M dev_small, same tokenizer, same
+# splits, same seed, same peak LR / optimiser / batch size. Deliberately NOT switched
+# to the registered 60.55M model: changing capacity and data together would confound
+# the question being asked.
+#
+# Two schedule changes, both forced, both logged rather than silent:
+#   * warmup 100 -> 500 (the METHODS.md §3 value)
+#   * cosine decays to a floor and HOLDS for the final 15%
+# The schedule could not have been held identical regardless — this run is 4,596 steps
+# against Week 3's 950, so any step-indexed schedule differs. Recorded so the endpoint
+# is read as data-volume + schedule-tail, not as a pure single-variable contrast.
+#
+# ---------------------------------------------------------------------------
+# Inherited from configs/train_dev.yaml (Week-3 baseline):
+#
+# NOT the pre-registered split. `DATA.md` specifies train = months 1-6, val =
+# month 7, test = months 8-9 with 5-day embargoes. Only the 30-day tokenizer
+# calibration window has been pulled so far (Week 4 pulls the rest), so this file
+# defines a *dev-scale* chronological split inside those 30 days. It preserves the
+# two properties the pre-registration actually locks — strictly chronological, with
+# an embargo gap, no shuffling of days across splits — at reduced scale.
+#
+# EMBARGO NOTE. `DATA.md` justifies its 5-day embargo by state carried across the
+# split boundary through the EW-VWAP estimator and the 1024-event context window.
+# In our pipeline neither carries: features are computed per UTC day, the EW-VWAP
+# is re-initialised each day, p_0 re-anchors at 00:00 UTC, and sequences never
+# cross a day boundary. The mechanical leakage that motivates the 5 days is
+# therefore absent by construction. What remains is regime autocorrelation between
+# adjacent days (volatility clustering), against which a short gap is a reasonable
+# precaution. 2 days at 30-day scale is proportionally close to 5 days at 6-month
+# scale. The full-period run in Week 4/5 uses the pre-registered 5 days.
+
+# Output dir. Set explicitly because both configs share model_variant:
+# dev_small, and keying the directory on the variant alone let the
+# full-epoch run overwrite the Week-3 checkpoint. See STATUS.md.
+run_name: A-in_dev_small_fullepoch
+name: train_fullepoch
+data_config: configs/data_dev.yaml
+
+split:
+  train: ['2025-01-01', '2025-01-24']    # 24 days
+  embargo: ['2025-01-25', '2025-01-26']  # 2 days, dropped
+  val: ['2025-01-27', '2025-01-28']      # 2 days — early stopping / config selection
+  test: ['2025-01-29', '2025-01-30']     # 2 days — all reported numbers
+
+# S->S for Week 3. Study A's cross-venue conditions arrive in Week 5.
+train_venue: binance
+eval_venues: [binance]
+
+# ------------------------------------------------------------------ model
+# `spec_40m` is METHODS.md §3 verbatim. See STATUS.md: those hyperparameters
+# actually total 60.55M, not the ~40M the section header and PRE-REGISTRATION
+# claim, and the discrepancy is flagged rather than silently resolved.
+#
+# `dev_small` is what Week 3 can actually train here. This machine is an Intel
+# i5-8500 with no GPU and no MPS; PLAN.md budgets the real runs at "<= 8 GPU-hours"
+# on a 24GB GPU, which is not available. The Week-3 gate asks whether the model
+# beats a unigram and a trigram — a question a smaller model answers honestly, and
+# it answers it CONSERVATIVELY because the controls are fitted on the full training
+# split while the model sees less data and less capacity.
+model_variant: dev_small
+
+models:
+  spec_40m:            # METHODS.md §3 verbatim — for Week 4+ on a GPU
+    n_layer: 12
+    d_model: 512
+    d_ff: 2048
+    n_head: 8
+    n_kv_head: 2
+    ctx: 1024
+    d_emb_trade: 384
+    d_emb_ctx: 32
+  dev_small:           # CPU-feasible; same architecture family, reduced width/depth
+    n_layer: 4
+    d_model: 256
+    d_ff: 1024
+    n_head: 8
+    n_kv_head: 2
+    ctx: 1024
+    d_emb_trade: 192
+    d_emb_ctx: 16
+
+optim:
+  # METHODS.md §3: AdamW, lr 3e-4, cosine schedule, 500 warmup steps.
+  lr: 3.0e-4
+  # Week 3 scaled warmup to 10% of a 950-step run (=100) because 500 would have been
+  # half the run. At 4,596 steps the METHODS.md value is both the spec AND ~11% of the
+  # run, so the same rule and the spec now agree.
+  warmup_steps: 500           # METHODS.md §3 value, restored: the run is now long enough for it
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+  batch_sequences: 8          # sequences per step; 8 x 1024 = 8192 events/step
+  # bf16 is specified in METHODS.md but is not performant on this pre-AVX512 CPU;
+  # fp32 is used here and the divergence is logged.
+  dtype: float32
+  max_steps: null             # null => ONE FULL EPOCH over the 37.57M-event train split
+  max_minutes: 1020           # 17 h ceiling; one epoch is ~12 h at the measured 1,006 ev/s
+  eval_every: 200             # 23 points over 4,596 steps; 4 of them inside the constant-LR tail
+  eval_batches: 30
+  seed: 1337
+  # Constant-LR tail (see train.py lr_at). Week 3's cosine hit exactly 0 at the last
+  # step, so the terminal slope was mechanically flat and the plateau reading was
+  # uninformative. Last 15% of steps run at 10% of peak LR = 3e-5, which is material.
+  const_lr_tail_frac: 0.15
+  lr_floor_frac: 0.10
+
+controls:
+  # METHODS.md §4. Trigram uses stupid-backoff over the composite token.
+  trigram_backoff: 0.4
+  # Laplace/add-k smoothing for the unigram, so unseen tokens are finite-cost.
+  unigram_add_k: 1.0
+
+paths:
+  packed: data/processed/packed
+  runs: results/runs

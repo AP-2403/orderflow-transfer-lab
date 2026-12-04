@@ -1,0 +1,55 @@
+# Data — never committed, all of it is re-downloadable via src/data/download.py
+data/raw/
+data/processed/
+data/processed_full/
+
+# GPU export bundle (multi-GB, rebuildable via gpu_run/build_bundle.sh)
+export/
+gpu_run/results/
+
+# Reference PDFs — copyrighted, keep local
+references/*.pdf
+
+# Model checkpoints
+checkpoints/
+*.pt
+*.safetensors
+
+# Results: keep final figures/tables, drop bulk logs and intermediates
+results/logs/
+results/**/*.npz
+results/**/*.pkl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv*/
+venv/
+.ipynb_checkpoints/
+*.egg-info/
+
+# OS
+.DS_Store
+
+# Run transcripts are kept (small, and they trace numbers back to runs).
+# Only the live mirror scratch is excluded.
+!logs/
+
+# Internal planning / working notes (kept locally, not published)
+STATUS.md
+PLAN.md
+BRIEF.md
+PRE-REGISTRATION.md
+REFERENCES.md
+CLAUDE.md
+notebooks/
+paper/
+docs/
+logs/
+references/
+gpu_run/README.md
+src/README.md
+configs/README.md
+results/README.md
+results/runs/A-in_dev_small_week3/README.md

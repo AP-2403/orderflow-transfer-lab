@@ -1,0 +1,182 @@
+{
+ "hill": [
+  {
+   "asset": "BTC",
+   "tier": "high",
+   "alpha_base_units": 1.4069647577534594,
+   "alpha_quote_notional": 1.4118724981301054,
+   "median_base_units": 0.00113,
+   "median_notional": 112.903357
+  },
+  {
+   "asset": "ETH",
+   "tier": "high",
+   "alpha_base_units": 1.5517279320248945,
+   "alpha_quote_notional": 1.5470276331170045,
+   "median_base_units": 0.0532,
+   "median_notional": 178.78831
+  },
+  {
+   "asset": "LTC",
+   "tier": "medium",
+   "alpha_base_units": 1.412039947576463,
+   "alpha_quote_notional": 1.3804137105225063,
+   "median_base_units": 0.6649999999999999,
+   "median_notional": 76.6017
+  },
+  {
+   "asset": "LINK",
+   "tier": "medium",
+   "alpha_base_units": 1.6676326504552805,
+   "alpha_quote_notional": 1.6483979944603218,
+   "median_base_units": 6.21,
+   "median_notional": 146.7326
+  },
+  {
+   "asset": "NEO",
+   "tier": "low",
+   "alpha_base_units": 1.6361591740189403,
+   "alpha_quote_notional": 1.6335183330280258,
+   "median_base_units": 14.69,
+   "median_notional": 217.67735
+  },
+  {
+   "asset": "ZRX",
+   "tier": "low",
+   "alpha_base_units": 1.5564050932590718,
+   "alpha_quote_notional": 1.560507372375023,
+   "median_base_units": 293.0,
+   "median_notional": 141.8789
+  }
+ ],
+ "composition": [
+  {
+   "asset": "BTC",
+   "tier": "high",
+   "true_events": 21025749,
+   "sampled_events": 21025749,
+   "true_share": 0.46173204508276733,
+   "sampled_share": 0.46173204508276733,
+   "distortion": 1.0
+  },
+  {
+   "asset": "ETH",
+   "tier": "high",
+   "true_events": 16103928,
+   "sampled_events": 16103928,
+   "true_share": 0.35364731165132995,
+   "sampled_share": 0.35364731165132995,
+   "distortion": 1.0
+  },
+  {
+   "asset": "LTC",
+   "tier": "medium",
+   "true_events": 4483120,
+   "sampled_events": 4483120,
+   "true_share": 0.09845072182453314,
+   "sampled_share": 0.09845072182453314,
+   "distortion": 1.0
+  },
+  {
+   "asset": "LINK",
+   "tier": "medium",
+   "true_events": 2954607,
+   "sampled_events": 2954607,
+   "true_share": 0.06488409675802084,
+   "sampled_share": 0.06488409675802084,
+   "distortion": 1.0
+  },
+  {
+   "asset": "NEO",
+   "tier": "low",
+   "true_events": 429692,
+   "sampled_events": 429692,
+   "true_share": 0.009436171140238783,
+   "sampled_share": 0.009436171140238783,
+   "distortion": 1.0
+  },
+  {
+   "asset": "ZRX",
+   "tier": "low",
+   "true_events": 539594,
+   "sampled_events": 539594,
+   "true_share": 0.011849653543109963,
+   "sampled_share": 0.011849653543109963,
+   "distortion": 1.0
+  }
+ ],
+ "repeat": [
+  {
+   "asset": "BTC",
+   "tier": "high",
+   "repeat_composite": 0.02857486110225291,
+   "repeat_side": 0.6860377045845614,
+   "repeat_action": 0.7059377137114787,
+   "repeat_depth_bin": 0.9002329480385427,
+   "repeat_size_bin": 0.1725331247887409,
+   "repeat_dt_bin": 0.1785910864689098,
+   "mean_run_len": 1.029415358927335,
+   "max_run_len": 74
+  },
+  {
+   "asset": "ETH",
+   "tier": "high",
+   "repeat_composite": 0.025961354201324425,
+   "repeat_side": 0.7266413386373908,
+   "repeat_action": 0.6474406382852151,
+   "repeat_depth_bin": 0.8312145295505473,
+   "repeat_size_bin": 0.16985999290358147,
+   "repeat_dt_bin": 0.1704253839660435,
+   "mean_run_len": 1.0266532592529738,
+   "max_run_len": 48
+  },
+  {
+   "asset": "LTC",
+   "tier": "medium",
+   "repeat_composite": 0.019101557184888103,
+   "repeat_side": 0.657797858173715,
+   "repeat_action": 0.6193939894135518,
+   "repeat_depth_bin": 0.7219141261942098,
+   "repeat_size_bin": 0.1921083449138875,
+   "repeat_dt_bin": 0.1495658128656797,
+   "mean_run_len": 1.019473399119406,
+   "max_run_len": 43
+  },
+  {
+   "asset": "LINK",
+   "tier": "medium",
+   "repeat_composite": 0.02097897600908692,
+   "repeat_side": 0.6470110611434395,
+   "repeat_action": 0.5777202624944281,
+   "repeat_depth_bin": 0.7472934365900771,
+   "repeat_size_bin": 0.16282229232814038,
+   "repeat_dt_bin": 0.15337728547944426,
+   "mean_run_len": 1.0214283022709838,
+   "max_run_len": 43
+  },
+  {
+   "asset": "NEO",
+   "tier": "low",
+   "repeat_composite": 0.019005636989075134,
+   "repeat_side": 0.6460915789620678,
+   "repeat_action": 0.5581829438023377,
+   "repeat_depth_bin": 0.7651339890425497,
+   "repeat_size_bin": 0.18414009151379457,
+   "repeat_dt_bin": 0.2517769781828507,
+   "mean_run_len": 1.0193724705000404,
+   "max_run_len": 16
+  },
+  {
+   "asset": "ZRX",
+   "tier": "low",
+   "repeat_composite": 0.03810113350779518,
+   "repeat_side": 0.6990088293511058,
+   "repeat_action": 0.5913348555500367,
+   "repeat_depth_bin": 0.7509025806021158,
+   "repeat_size_bin": 0.2757281805309472,
+   "repeat_dt_bin": 0.2260695672802485,
+   "mean_run_len": 1.0396080426020546,
+   "max_run_len": 20
+  }
+ ]
+}

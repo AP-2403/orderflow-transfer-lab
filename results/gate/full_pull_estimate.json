@@ -1,0 +1,14 @@
+{
+ "period": [
+  "2025-01-01",
+  "2025-09-30"
+ ],
+ "calendar_days": 273,
+ "est_events_all_venues": 500032392.0675896,
+ "est_events_source": 359050550.5166841,
+ "dev_slice_source_events": 45536690,
+ "scale_up_source": 7.88486274511134,
+ "tokens_per_param_60_55M": 5.929538700542457,
+ "tokens_per_param_11_2M": 32.0424756044452,
+ "method": "HEAD content-length over the full period x measured bytes/event from the 30-day slice"
+}

@@ -1,0 +1,215 @@
+name: data_full
+dates:
+  start: '2025-01-01'
+  end: '2025-09-30'
+split_intent:
+  calibration:
+  - '2025-01-01'
+  - '2025-01-30'
+  train:
+  - '2025-01-01'
+  - '2025-06-30'
+  embargo_days: 5
+  validation:
+  - '2025-07-06'
+  - '2025-07-31'
+  test:
+  - '2025-08-06'
+  - '2025-09-30'
+source_venue: binance
+target_venue: okx
+venues:
+  binance:
+    kind: binance_spot_trades
+    timestamp_unit: us
+    file_day_boundary_utc_offset_hours: 0
+  okx:
+    kind: okx_daily_trades
+    timestamp_unit: ms
+    file_day_boundary_utc_offset_hours: 8
+symbols:
+- asset: BTC
+  tier: high
+- asset: ETH
+  tier: high
+- asset: XRP
+  tier: high
+- asset: USDC
+  tier: high
+- asset: DOGE
+  tier: high
+- asset: SOL
+  tier: high
+- asset: PEPE
+  tier: high
+- asset: BNB
+  tier: high
+- asset: SUI
+  tier: high
+- asset: TRX
+  tier: high
+- asset: ADA
+  tier: high
+- asset: HBAR
+  tier: high
+- asset: LINK
+  tier: high
+- asset: SHIB
+  tier: high
+- asset: PNUT
+  tier: high
+- asset: AVAX
+  tier: high
+- asset: WLD
+  tier: high
+- asset: NEIRO
+  tier: high
+- asset: LTC
+  tier: high
+- asset: WIF
+  tier: high
+- asset: NOT
+  tier: medium
+- asset: ZK
+  tier: medium
+- asset: THETA
+  tier: medium
+- asset: STRK
+  tier: medium
+- asset: XTZ
+  tier: medium
+- asset: PEOPLE
+  tier: medium
+- asset: AGLD
+  tier: medium
+- asset: RAY
+  tier: medium
+- asset: CHZ
+  tier: medium
+- asset: MEME
+  tier: medium
+- asset: W
+  tier: medium
+- asset: LPT
+  tier: medium
+- asset: GRT
+  tier: medium
+- asset: MANA
+  tier: medium
+- asset: ONE
+  tier: medium
+- asset: NEO
+  tier: medium
+- asset: SCR
+  tier: medium
+- asset: TRB
+  tier: medium
+- asset: PYTH
+  tier: medium
+- asset: LUNA
+  tier: medium
+- asset: METIS
+  tier: low
+- asset: BICO
+  tier: low
+- asset: GLM
+  tier: low
+- asset: UMA
+  tier: low
+- asset: GAS
+  tier: low
+- asset: API3
+  tier: low
+- asset: ACE
+  tier: low
+- asset: WAXP
+  tier: low
+- asset: QTUM
+  tier: low
+- asset: ICX
+  tier: low
+- asset: ONT
+  tier: low
+- asset: RPL
+  tier: low
+- asset: BAND
+  tier: low
+- asset: T
+  tier: low
+- asset: NMR
+  tier: low
+- asset: JOE
+  tier: low
+- asset: LSK
+  tier: low
+- asset: KNC
+  tier: low
+- asset: CITY
+  tier: low
+- asset: BNT
+  tier: low
+quote: USDT
+event:
+  time_grid_ms: 1
+  aggregate_same_ms_same_side: true
+  action_alphabet:
+  - single_fill
+  - sweep
+  side_alphabet:
+  - buy
+  - sell
+  dt_floor_seconds: 0.0005
+  size_measure: quote_notional
+midprice:
+  estimator: ew_vwap
+  halflife_rule: 2s x median-dt ratio vs high tier, source venue, calibration window
+  halflife_seconds:
+    high: 2.0
+    medium: 17.5
+    low: 37.8
+  causal_pre_update: true
+  measured_median_dt_seconds:
+    high: 0.053
+    medium: 0.464
+    low: 1.003
+  measured_ratio_vs_high:
+    high: 1.0
+    medium: 8.755
+    low: 18.925
+anchor:
+  daily_anchor_utc: 00:00:00
+  definition: first_midprice_estimate_of_utc_day
+tokenizer:
+  bins:
+    dp: 16
+    v: 16
+    dt: 16
+    side: 2
+    action: 2
+  level_bins: 32
+  binning:
+    dp: quantile
+    level: quantile
+    v: equal_width_log
+    dt: equal_width_log
+  outliers:
+    upper_pct: 99.0
+    lower_pct: 1.0
+    lower_applies_to:
+    - dp
+    - level
+  calibration_sampling: uniform_by_event
+  calibration_target_events: 6000000
+  calibration_seed: 20260813
+  calibration_dates:
+  - '2025-01-01'
+  - '2025-01-30'
+sequence:
+  context_events: 1024
+  drop_last_partial: false
+  record_length_metadata: true
+paths:
+  raw: data/raw
+  processed: data/processed_full
+  results: results
+universe_config: configs/universe.yaml

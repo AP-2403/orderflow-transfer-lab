@@ -1,0 +1,128 @@
+{
+ "PLUMBING_ONLY": true,
+ "symbols": [
+  "SHIB",
+  "SCR",
+  "LSK"
+ ],
+ "seeds": [
+  1337,
+  1338
+ ],
+ "variant": "dev_small",
+ "src_steps": 150,
+ "adapt_steps": 80,
+ "controls_target_test": {
+  "C1": 9.727717834970841,
+  "C2": 8.912641188521581,
+  "C4": 9.437208877445556
+ },
+ "rows": [
+  {
+   "seed": 1337,
+   "cond": "A0",
+   "tokenizer": "tokens",
+   "nll": 9.407633580016427,
+   "entropy_norm": 0.4949923914948453,
+   "scored": 1059220,
+   "steps": 0,
+   "trainable": 0
+  },
+  {
+   "seed": 1337,
+   "cond": "A1",
+   "tokenizer": "tokens_recal",
+   "nll": 9.45954767275684,
+   "entropy_norm": 0.546906484235258,
+   "scored": 1059220,
+   "steps": 0,
+   "trainable": 0
+  },
+  {
+   "seed": 1337,
+   "cond": "A2",
+   "tokenizer": "tokens_recal",
+   "nll": 8.98201404246757,
+   "entropy_norm": 0.06937285394598902,
+   "scored": 1059220,
+   "steps": 80,
+   "trainable": 7402064
+  },
+  {
+   "seed": 1337,
+   "cond": "A3",
+   "tokenizer": "tokens_recal",
+   "nll": 8.97219953863456,
+   "entropy_norm": 0.0595583501129795,
+   "scored": 1059220,
+   "steps": 80,
+   "trainable": 11205456
+  },
+  {
+   "seed": 1337,
+   "cond": "A4",
+   "tokenizer": "tokens_recal",
+   "nll": 9.01734139419809,
+   "entropy_norm": 0.10470020567650806,
+   "scored": 1059220,
+   "steps": 80,
+   "trainable": 11205456
+  },
+  {
+   "seed": 1338,
+   "cond": "A0",
+   "tokenizer": "tokens",
+   "nll": 9.41430386274806,
+   "entropy_norm": 0.5016626742264787,
+   "scored": 1059220,
+   "steps": 0,
+   "trainable": 0
+  },
+  {
+   "seed": 1338,
+   "cond": "A1",
+   "tokenizer": "tokens_recal",
+   "nll": 9.400273045112206,
+   "entropy_norm": 0.4876318565906246,
+   "scored": 1059220,
+   "steps": 0,
+   "trainable": 0
+  },
+  {
+   "seed": 1338,
+   "cond": "A2",
+   "tokenizer": "tokens_recal",
+   "nll": 9.020237835683332,
+   "entropy_norm": 0.10759664716175088,
+   "scored": 1059220,
+   "steps": 80,
+   "trainable": 7402064
+  },
+  {
+   "seed": 1338,
+   "cond": "A3",
+   "tokenizer": "tokens_recal",
+   "nll": 8.988764001311106,
+   "entropy_norm": 0.07612281278952437,
+   "scored": 1059220,
+   "steps": 80,
+   "trainable": 11205456
+  },
+  {
+   "seed": 1338,
+   "cond": "A4",
+   "tokenizer": "tokens_recal",
+   "nll": 9.046802714349946,
+   "entropy_norm": 0.1341615258283646,
+   "scored": 1059220,
+   "steps": 80,
+   "trainable": 11205456
+  }
+ ],
+ "rho_repr_per_seed": [
+  1.090515139718842,
+  1.0722851582434676
+ ],
+ "rho_repr_mean": 1.0814001489811549,
+ "rho_repr_halfwidth_2seed": 0.009114990737687179
+}

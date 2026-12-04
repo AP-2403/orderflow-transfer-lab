@@ -1,0 +1,61 @@
+{
+ "checks": [
+  {
+   "name": "G1a  dt dispersion ~ exponential (CV in 0.5-6)",
+   "pass": true,
+   "detail": "CV per asset: BTC=1.86, ETH=2.11, LTC=1.84, LINK=2.00, NEO=1.90, ZRX=2.23"
+  },
+  {
+   "name": "G1b  volume heavy-tailed (Hill alpha in 0.5-5)",
+   "pass": true,
+   "detail": "alpha: BTC=1.43, ETH=1.53, LTC=1.41, LINK=1.68, NEO=1.64, ZRX=1.54"
+  },
+  {
+   "name": "G1c  depth leptokurtic (excess kurtosis > 3 = Laplace)",
+   "pass": true,
+   "detail": "kurt: BTC=30, ETH=28, LTC=23, LINK=37, NEO=6, ZRX=7"
+  },
+  {
+   "name": "G2a quantile-binned features are near-uniform (max dev <= 20%)",
+   "pass": true,
+   "detail": "dp: max deviation 0.3% from flat, level: max deviation 0.3% from flat"
+  },
+  {
+   "name": "G2b equal-width-log features waste <= 2 interior bins (< 0.5% mass)",
+   "pass": true,
+   "detail": "v: 2/15 interior bins hold <0.1% each, 0.051% of mass total; dt: 0/15 interior bins hold <0.1% each, 0.000% of mass total"
+  },
+  {
+   "name": "G2c composite vocabulary coverage (reported, not gated)",
+   "pass": true,
+   "detail": "15046/16384 composite tokens observed (91.8%); strictest per-asset interior bin = 0.009% (the original single-threshold criterion, kept for the record)"
+  },
+  {
+   "name": "G3  source reserved-tail mass ~1% (in 0.5-2.0%)",
+   "pass": true,
+   "detail": "all tails in band"
+  },
+  {
+   "name": "G4  cross-venue premise: same asset across venues is much closer than different assets on one venue",
+   "pass": true,
+   "detail": "depth KS  same-asset/cross-venue 0.046  vs  cross-asset baseline 0.212  (4.7x closer; criteria <0.15 and <0.106); size KS 0.155 vs baseline 0.122"
+  },
+  {
+   "name": "G4b cross-asset (source venue): scale-invariant depth pools better than raw",
+   "pass": true,
+   "detail": "median KS across 15 asset pairs: scale-invariant 0.212 vs raw 0.421"
+  },
+  {
+   "name": "G4c raw-vs-normalised is untestable cross-venue for one asset (documented)",
+   "pass": true,
+   "detail": "median mid ratio okx/binance = 0.99908; KS(raw depth) 0.046 == KS(dp) 0.046 because the two venues price the same asset \u2014 reported, not gated"
+  },
+  {
+   "name": "G5  per-sequence length metadata recorded (H3 dependency)",
+   "pass": true,
+   "detail": "60,567 sequences; events per date-asset pair: binance=94,008 (med); okx=31,751 (med)"
+  }
+ ],
+ "passed": 11,
+ "total": 11
+}

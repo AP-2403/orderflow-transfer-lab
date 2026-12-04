@@ -1,0 +1,85 @@
+# Week-5 training config — frozen 60-symbol universe, full train/val/test period.
+#
+# Splits are the PRE-REGISTERED ones from DATA.md, with the full 5-day embargo
+# (the dev slice used 2 days, justified there by 30-day scale). Embargo days appear
+# in NO split: they are dropped, not merely labelled.
+#
+#   train  2025-01-01 .. 2025-06-30   181 days
+#   [embargo 2025-07-01 .. 2025-07-05, 5 days, DROPPED]
+#   val    2025-07-06 .. 2025-07-31    26 days
+#   [embargo 2025-08-01 .. 2025-08-05, 5 days, DROPPED]
+#   test   2025-08-06 .. 2025-09-30    56 days
+#
+# MODEL. `spec_60m` is the registered architecture. It is the same block of
+# hyperparameters METHODS.md §3 lists; the section header called it "~40M", which the
+# 2026-08-14 PRE-REGISTRATION addendum corrected to its true 60,552,864 after finding
+# the original figure counted a 2-matrix FFN and ignored embeddings and the head. The
+# key is named for the corrected count so the name cannot mislead again.
+#
+# `dev_small` is retained ONLY for plumbing work. Training 60.55M on this CPU is not
+# feasible (~57 h per epoch at 45 M tokens; the train split here is ~854 M), so the
+# A-matrix pilot runs dev_small and says so. The pilot is a plumbing shakeout, not a
+# result.
+
+run_name: A-full_spec60m
+name: train_full
+data_config: configs/data_full.yaml
+
+split:
+  train: ['2025-01-01', '2025-06-30']
+  embargo_1: ['2025-07-01', '2025-07-05']
+  val: ['2025-07-06', '2025-07-31']
+  embargo_2: ['2025-08-01', '2025-08-05']
+  test: ['2025-08-06', '2025-09-30']
+
+train_venue: binance
+eval_venues: [binance, okx]
+
+model_variant: spec_60m
+
+models:
+  spec_60m:            # METHODS.md §3 verbatim; 60,552,864 params
+    n_layer: 12
+    d_model: 512
+    d_ff: 2048
+    n_head: 8
+    n_kv_head: 2
+    ctx: 1024
+    d_emb_trade: 384
+    d_emb_ctx: 32
+  dev_small:           # plumbing only; 11,205,456 params
+    n_layer: 4
+    d_model: 256
+    d_ff: 1024
+    n_head: 8
+    n_kv_head: 2
+    ctx: 1024
+    d_emb_trade: 192
+    d_emb_ctx: 16
+
+optim:
+  lr: 3.0e-4
+  warmup_steps: 500          # METHODS.md §3
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+  batch_sequences: 8
+  dtype: float32             # bf16 per METHODS.md, but not performant on this CPU
+  max_steps: null            # null => one epoch
+  max_minutes: 1020
+  eval_every: 200
+  eval_batches: 30
+  seed: 1337
+  const_lr_tail_frac: 0.15   # readable terminal slope; see Week-3 log
+  lr_floor_frac: 0.10
+
+controls:
+  unigram_add_k: 1.0
+
+# A2 freezes layer-norm affines (they are body). See STATUS.md — logged before any
+# A2 result existed. Set true only for the robustness check.
+a2_train_layernorm: false
+
+paths:
+  packed: data/processed_full/packed
+  runs: results/runs

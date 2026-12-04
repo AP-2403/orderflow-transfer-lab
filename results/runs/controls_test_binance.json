@@ -1,0 +1,20 @@
+{
+ "eval_split": "test",
+ "venue": "binance",
+ "scored_events": 2538245,
+ "C1_unigram_train": 8.971884275493407,
+ "C2_unigram_oracle": 8.903574874327198,
+ "C4_trigram_train": 6.645546425167983,
+ "trigram_lambdas": {
+  "l3_trigram": 0.00798333343585036,
+  "l2_bigram": 0.8850634708338901,
+  "l1_unigram": 0.10695319573025959
+ },
+ "trigram_coverage": {
+  "trigram_ngram_hit_rate": 0.13324521470543624,
+  "bigram_ngram_hit_rate": 0.8919016879773229,
+  "trigram_context_seen": 0.8918418040811663,
+  "bigram_context_seen": 0.9999976361619938
+ },
+ "uniform_reference": 9.704060527839234
+}

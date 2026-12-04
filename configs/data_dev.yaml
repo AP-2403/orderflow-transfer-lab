@@ -1,0 +1,166 @@
+# Week-2 development slice.
+#
+# NOT the frozen universe. `PRE-REGISTRATION.md` and `DATA.md` freeze the 60-symbol
+# universe before Week 4; this file exists to build and gate the pipeline and is
+# expected to be superseded by configs/universe.yaml. Everything here is chosen to
+# scale by editing this file alone — no code change should be needed to go from the
+# dev slice to the full universe and the full train/val/test period.
+#
+# NOTE: `midprice.halflife_seconds` and the `measured_*` blocks were WRITTEN BACK by
+# `midprice --calibrate`, and re-running it will strip every comment in this file
+# (yaml.safe_dump does not round-trip them). The project is not under version
+# control, so there is nothing to restore from — every decision recorded in these
+# comments is duplicated in STATUS.md, which is the durable copy. The halflives are
+# calibrated and frozen; --calibrate should not need to run again.
+
+name: data_dev
+
+# ---------------------------------------------------------------- calendar
+# The window below is the genuine tokenizer-calibration window from DATA.md
+# ("first 30 days of source-venue train period"), not an arbitrary sample. The
+# full intended split is recorded under `split_intent` so the calibration window
+# is anchored to a real study period rather than floating.
+dates:
+  start: '2025-01-01'
+  end: '2025-01-30'          # inclusive; 30 UTC days
+
+split_intent:                # provenance only; Week 2 materialises `calibration`
+  calibration: ['2025-01-01', '2025-01-30']   # bin edges fit here, SOURCE venue only
+  train: ['2025-01-01', '2025-06-30']
+  embargo_days: 5
+  validation: ['2025-07-06', '2025-07-31']
+  test: ['2025-08-06', '2025-09-30']
+
+# ---------------------------------------------------------------- venues
+source_venue: binance
+target_venue: okx
+
+venues:
+  binance:
+    kind: binance_spot_trades
+    timestamp_unit: us          # VERIFIED against a real file
+    file_day_boundary_utc_offset_hours: 0
+  okx:
+    kind: okx_daily_trades
+    timestamp_unit: ms          # VERIFIED against a real file
+    # CRITICAL: OKX daily files are cut on UTC+8 midnight, NOT UTC midnight.
+    # File dated D covers [D-1 16:00Z, D 16:00Z). normalize.py re-partitions onto
+    # true UTC days; download.py therefore fetches D+1 as well to complete day D.
+    file_day_boundary_utc_offset_hours: 8
+
+# ---------------------------------------------------------------- universe
+# Dev slice: 2 symbols per liquidity tier. Tier is assigned from SOURCE-venue
+# activity and is a property of the ASSET, so the same tier — and therefore the
+# same EW-VWAP halflife — is used on both venues.
+symbols:
+- {asset: BTC, tier: high}
+- {asset: ETH, tier: high}
+- {asset: LTC, tier: medium}
+- {asset: LINK, tier: medium}
+- {asset: NEO, tier: low}
+- {asset: ZRX, tier: low}
+
+quote: USDT
+
+# ---------------------------------------------------------------- DECISION 1
+# Action alphabet. Executions-only (DATA.md option ii), with same-millisecond
+# same-side aggregation of fills into "order events". Identical derivation on both
+# venues — required, or Study A is void. Full reasoning in STATUS.md.
+event:
+  # Common temporal grid. Binance is natively microsecond, OKX millisecond; we
+  # quantise BOTH to the coarser (1 ms) so interarrival time is not confounded by
+  # clock granularity.
+  time_grid_ms: 1
+
+  # Consecutive fills sharing (millisecond, aggressor side) collapse into one order
+  # event. Measured effect: zero-interarrival share 83.8% -> 0.38% (Binance),
+  # 64.2% -> 0.21% (OKX).
+  aggregate_same_ms_same_side: true
+
+  action_alphabet: [single_fill, sweep]   # a_t: 0 single fill, 1 multi-fill sweep
+  side_alphabet: [buy, sell]              # s_t: aggressor (taker) side
+
+  # Residual zero interarrivals (same ms, opposite side) floored before log.
+  # Half the grid resolution. Logged because it is a free parameter.
+  dt_floor_seconds: 0.0005
+
+  # DECISION 4 (Week 2, forced by the gate) -------------------------------------
+  # Which quantity `v_t = log(1 + V_t)` measures.
+  #
+  #   base_units     V_t = qty in the base asset  (BTC, ZRX, ...)  <- METHODS.md literal
+  #   quote_notional V_t = price * qty in the quote currency (USDT)
+  #
+  # METHODS.md §1 says "raw size", following TradeFM, whose V_t is SHARE volume.
+  # Share counts are broadly comparable across US equities; base-unit crypto sizes
+  # are not. Measured on the calibration window, the median base-unit trade size
+  # spans 255,474x across just six assets (BTC 0.00137 vs ZRX 350) against 3x for
+  # quote notional. Under base units the shared 16-bin vocabulary degenerates into
+  # an asset identifier: BTC puts 98.8% of its events in v-bin 0 while ZRX puts
+  # 0.0% there and 28.7% in bin 14. That defeats the pooling premise the recipe
+  # rests on, so `v` is measured in quote notional here. This is a documented
+  # divergence from METHODS.md §1 and must be stated in the paper.
+  size_measure: quote_notional
+
+# ---------------------------------------------------------------- DECISION 2
+# EW-VWAP halflife per liquidity tier. Free parameter; must not be silently tuned.
+# METHODS.md §1 anchors high liquidity at 2 s. Other tiers follow a rule FIXED IN
+# ADVANCE: halflife_tier = 2 s x (median dt of tier / median dt of high tier),
+# measured once on the SOURCE venue calibration window and then frozen.
+# Independent of `size_measure`, so it does not need recalibrating when that changes.
+midprice:
+  estimator: ew_vwap                 # TradeFM §A.3 Eq. 3
+  halflife_rule: 2s x median-dt ratio vs high tier, source venue, calibration window
+  halflife_seconds:
+    high: 2.0
+    medium: 11.9
+    low: 68.4
+  # The mid estimate used to normalise event t is the estimate BEFORE event t is
+  # folded in; the post-update estimate would shrink depth toward zero mechanically.
+  causal_pre_update: true
+  measured_median_dt_seconds: {high: 0.031, medium: 0.184, low: 1.06}
+  measured_ratio_vs_high: {high: 1.0, medium: 5.935, low: 34.194}
+
+# ---------------------------------------------------------------- DECISION 3
+# UTC daily anchor for the relative-to-open feature Delta-p_t. Crypto has no
+# session open. p_0 = the EW-VWAP estimate at the first order event at or after
+# 00:00:00 UTC. Reasoning in STATUS.md.
+anchor:
+  daily_anchor_utc: 00:00:00
+  definition: first_midprice_estimate_of_utc_day
+
+# ---------------------------------------------------------------- tokenizer
+# METHODS.md §2.1. Bin edges fit on the SOURCE venue calibration window only, then
+# frozen and applied unchanged to the target venue (the A0 condition; A1 refits).
+tokenizer:
+  bins: {dp: 16, v: 16, dt: 16, side: 2, action: 2}   # composite vocab 16384
+  level_bins: 32                                      # i_level, contextual
+  binning:
+    dp: quantile          # price-related -> equal-frequency
+    level: quantile
+    v: equal_width_log    # log-transformed -> equal-width on log values
+    dt: equal_width_log
+  outliers:
+    upper_pct: 99.0
+    lower_pct: 1.0
+    lower_applies_to: [dp, level]     # two-sided only for price features
+
+  # Calibration sampling. MUST be uniform BY EVENT: a per-symbol-day cap
+  # over-weights quiet assets and shifts the fitted percentiles off the true pooled
+  # distribution. The earlier 200k/symbol-day cap gave BTC 30.6% of the calibration
+  # sample against a 46.2% true event share and NEO/ZRX a 2.32x over-weight, which
+  # put the fitted p99 far enough off that the reserved tails held 0.43% instead of
+  # the intended 1%. One global inclusion probability fixes it.
+  calibration_sampling: uniform_by_event
+  calibration_target_events: 6000000
+  calibration_seed: 20260813
+
+# ---------------------------------------------------------------- sequences
+sequence:
+  context_events: 1024
+  drop_last_partial: false     # keep the tail; length metadata records it
+  record_length_metadata: true # H3 depends on this existing from the start
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  results: results

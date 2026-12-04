@@ -1,0 +1,18 @@
+{
+ "split": "test",
+ "venue": "binance",
+ "variant": "dev_small",
+ "checkpoint_step": 950,
+ "scored_events": 2538245,
+ "model_nll": 6.9327691275738745,
+ "C1_unigram_train": 8.971884275493407,
+ "C2_unigram_oracle": 8.903574874327198,
+ "C4_trigram_train": 6.645546425167983,
+ "bar_min_C1_C4": 6.645546425167983,
+ "gap_vs_trigram_nats": -0.28722270240589154,
+ "C4_trigram_data_matched": 7.197898255960368,
+ "model_epoch_fraction": 0.20665626912142002,
+ "GATE_PASSED": false,
+ "GATE_PASSED_data_matched": true,
+ "NOTE": "Week-3 0.21-epoch run. Restored from the values reported in STATUS.md after the full-epoch run reused the same output path. Superseded by gate_fullepoch_test_binance.json."
+}
