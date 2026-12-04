@@ -47,6 +47,10 @@ def _style(ax, title, xlabel, ylabel):
         ax.spines[s].set_visible(False)
 
 
+NAME = {"binance": "Binance", "okx": "OKX"}
+FEAT = {"dp": "price depth", "dt": "time gap", "level": "price level", "v": "size"}
+
+
 def main(cfg_path: str):
     cfg = load_config(cfg_path)
     s, t = cfg["source_venue"], cfg["target_venue"]
@@ -69,9 +73,9 @@ def main(cfg_path: str):
         h, e = np.histogram(x, bins=140, range=(lo, hi), density=True)
         c = 0.5 * (e[1:] + e[:-1])
         m = h > 0
-        ax.plot(c[m], h[m], color=VENUE_COLORS[v], lw=1.4, label=v, zorder=3)
+        ax.plot(c[m], h[m], color=VENUE_COLORS[v], lw=1.4, label=NAME.get(v, v), zorder=3)
     ax.set_yscale("log")
-    _style(ax, f"A  Same asset, two venues — depth ({asset})", "depth (bps)", "density")
+    _style(ax, f"A  Same asset on both exchanges: price depth ({asset})", "distance from mid (bps)", "density")
     ax.legend(frameon=False, labelcolor=INK["primary"])
 
     # -- B: events per date-asset pair -------------------------------------------
@@ -83,16 +87,12 @@ def main(cfg_path: str):
         x = np.sort(pair.loc[pair.venue == v, "day_events"].to_numpy())
         meds[v] = float(np.median(x))
         ax.plot(x, np.linspace(0, 1, x.size), color=VENUE_COLORS[v], lw=1.4,
-                label=f"{v} (median {meds[v]:,.0f})", zorder=3)
+                label=f"{NAME.get(v, v)} (median {meds[v]:,.0f})", zorder=3)
         ax.axvline(meds[v], color=VENUE_COLORS[v], lw=0.8, ls=(0, (3, 2)), zorder=2)
     ax.set_xscale("log")
-    _style(ax, "B  Events per date-asset pair", "order events (log)", "cumulative share")
+    _style(ax, "B  Order events per asset per day", "order events (log scale)", "cumulative share of asset-days")
     ax.legend(frameon=False, loc="upper left", labelcolor=INK["primary"])
-    ax.text(0.98, 0.04,
-            f"spread across venues {max(meds.values())/min(meds.values()):.1f}x\n"
-            f"across all pairs {pair.day_events.max()/max(pair.day_events.min(),1):,.0f}x",
-            transform=ax.transAxes, ha="right", va="bottom",
-            fontsize=6.8, color=INK["secondary"])
+
 
     # -- C: reserved outlier-bin mass ---------------------------------------------
     ax = axes[2]
@@ -102,31 +102,32 @@ def main(cfg_path: str):
     w = 0.2
     for k, (v, off) in enumerate([(s, -1.5), (t, -0.5)]):
         ax.bar(xpos + off * w, piv[f"{v}_evtw"], w * 0.92, color=VENUE_COLORS[v],
-               label=f"{v}, event-weighted", zorder=3)
+               label=f"{NAME.get(v, v)}, all events", zorder=3)
     for k, (v, off) in enumerate([(s, 0.5), (t, 1.5)]):
         ax.bar(xpos + off * w, piv[f"{v}_eqw"], w * 0.92, facecolor="white",
                edgecolor=VENUE_COLORS[v], linewidth=0.9, hatch="////",
-               label=f"{v}, equal-asset-weighted", zorder=3)
+               label=f"{NAME.get(v, v)}, assets weighted equally", zorder=3)
     ax.axhline(1.0, color=INK["muted"], lw=0.8, ls=(0, (3, 2)), zorder=2)
-    ax.annotate("calibration target\n1% per tail", xy=(len(feats) - 0.62, 1.0),
+    ax.annotate("design target\n1% per tail", xy=(len(feats) - 0.62, 1.0),
                 xytext=(0.99, 0.42), textcoords="axes fraction",
                 fontsize=6.5, color=INK["secondary"], ha="right", va="center",
                 arrowprops=dict(arrowstyle="-", lw=0.6, color=INK["muted"],
                                 shrinkA=2, shrinkB=2))
-    ax.set_xticks(xpos); ax.set_xticklabels(feats)
-    _style(ax, "C  Mass in reserved out-of-range bins", "feature", "% of events")
+    ax.set_xticks(xpos); ax.set_xticklabels([FEAT.get(f, f) for f in feats])
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.45)   # headroom so the legend clears the bars
+    _style(ax, "C  Events falling in out-of-range bins", "feature", "% of events")
     ax.legend(frameon=False, fontsize=6.5, labelcolor=INK["primary"], loc="upper left")
 
-    fig.suptitle("Week-2 gate diagnostics — "
-                 f"{s} vs {t}, {cfg['dates']['start']} to {cfg['dates']['end']}",
+    fig.suptitle("Data checks across exchanges: "
+                 f"{NAME.get(s, s)} vs {NAME.get(t, t)}, {cfg['dates']['start']} to {cfg['dates']['end']}",
                  fontsize=9.5, x=0.005, ha="left", color=INK["primary"])
     fig.text(0.005, -0.06,
-             "A: the cross-venue transfer premise — the same asset's normalised depth "
-             "agrees closely across venues. B: sequence-length metadata for H3; the "
-             "venue medians differ by ~3x,\nagainst the ~19x cross-geography spread in "
-             "TradeFM Table 6. C: reserved bins absorb more target-venue mass for dt and "
-             "dp, but much of the gap is an asset-mix effect —\nthe equal-asset-weighted "
-             "bars shrink the dt ratio from 3.6x to 1.6x.",
+             "A: the same asset's price-depth distribution is nearly identical on both exchanges, "
+             "which is what makes testing transfer between them meaningful.\n"
+             "B: OKX has about 3x fewer order events per asset per day than Binance. "
+             "C: bin edges were fit on Binance, so more OKX events fall outside them for time gap "
+             "and price depth;\nweighting assets equally shrinks the time-gap ratio from 3.6x to "
+             "1.6x, so part of the difference comes from the mix of assets.",
              fontsize=6.5, color=INK["secondary"], ha="left", va="top")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
 

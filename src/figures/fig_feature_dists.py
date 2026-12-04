@@ -104,7 +104,7 @@ def main(cfg_path: str):
         m = h > 0
         ax.plot(c[m], h[m], color=TIER_RAMP[t], lw=1.4, label=t, zorder=3)
     ax.set_yscale("log")
-    _style(ax, "A  Price depth $\\delta p$", "depth (bps)", "density")
+    _style(ax, "A  Price depth (distance from mid)", "depth (bps)", "density")
     ax.legend(title="liquidity tier", frameon=False, title_fontsize=7,
               labelcolor=INK["primary"])
 
@@ -119,7 +119,7 @@ def main(cfg_path: str):
         m = h > 0
         ax.plot(c[m], h[m], color=TIER_RAMP[t], lw=1.4, label=t, zorder=3)
     ax.set_yscale("log")
-    _style(ax, "B  Price level vs UTC open $\\Delta p$", "level (bps)", "density")
+    _style(ax, "B  Mid-price vs. daily anchor (00:00 UTC)", "level (bps)", "density")
 
     # -- C: size, log-log survival. Power law => straight line -------------------
     ax = axes[1, 0]
@@ -140,7 +140,7 @@ def main(cfg_path: str):
             label=f"power law, $\\alpha$={alpha:.2f}")
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_ylim(1e-6, 1.5)
-    _style(ax, "C  Trade size (quote notional)", "notional (USDT)", "P(X > x)")
+    _style(ax, "C  Trade size", "trade size (USDT)", "share of trades larger than x")
     h, l = ax.get_legend_handles_labels()
     ax.legend(h[-1:], l[-1:], frameon=False, loc="lower left", labelcolor=INK["primary"])
 
@@ -161,20 +161,19 @@ def main(cfg_path: str):
     ax.plot(xr, np.exp(-xr), ls=(0, (4, 2)), lw=0.9, color=INK["muted"], zorder=2,
             label="exponential")
     ax.set_yscale("log"); ax.set_xlim(0, 8); ax.set_ylim(1e-5, 1.5)
-    _style(ax, "D  Interarrival time $\\Delta t$", "$\\Delta t$ / mean", "P(X > x)")
+    _style(ax, "D  Time between events", "time gap / tier mean", "share of gaps longer than x")
     h, l = ax.get_legend_handles_labels()
     ax.legend(h[-1:], l[-1:], frameon=False, loc="upper right", labelcolor=INK["primary"])
 
-    fig.suptitle("Order-event feature distributions by liquidity tier "
-                 f"({src}, {cfg['dates']['start']} to {cfg['dates']['end']})",
+    fig.suptitle("Feature distributions by liquidity tier "
+                 f"({src.capitalize()}, {cfg['dates']['start']} to {cfg['dates']['end']})",
                  fontsize=9.5, x=0.005, ha="left", color=INK["primary"])
     fig.text(0.005, -0.035,
-             "Reproduction of TradeFM Fig. 1 on crypto order events. Each panel is drawn in the "
-             "coordinates where the claimed shape is a straight line: Laplace on semi-log-y (A, B),\n"
-             "power law on log-log survival (C), exponential on semi-log survival rescaled by the tier "
-             "mean (D). Dashed grey is the claimed reference shape.\nSize is quote notional, not base "
-             "units. Interarrivals sit above the exponential in every tier (CV 1.9-2.2, not 1): "
-             "over-dispersed, not exponential.",
+             "Each panel uses axes on which the expected shape is a straight line: Laplace for A and B, "
+             "power law for C, exponential for D. Dashed grey is the reference shape.\n"
+             "Time between events has more long gaps than an exponential in every tier "
+             "(coefficient of variation 1.9-2.2, against 1 for an exponential).\n"
+             "Same view as Figure 1 of the TradeFM paper, here on crypto trades.",
              fontsize=6.5, color=INK["secondary"], ha="left", va="top")
     fig.tight_layout(rect=[0, 0, 1, 0.96])
 

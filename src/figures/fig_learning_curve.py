@@ -51,15 +51,15 @@ def main(cfg_path="configs/train_dev.yaml"):
     fig, ax = plt.subplots(figsize=(6.6, 4.0))
     fig.patch.set_facecolor("white")
 
-    for y, lab, c in [(ctrl["uniform_reference"], "uniform over 16,384", INK["muted"]),
-                      (ctrl["C1_unigram_train"], "C1 unigram", INK["muted"]),
-                      (ctrl["C4_trigram_train"], "C4 trigram  (the bar)", INK["secondary"])]:
+    for y, lab, c in [(ctrl["uniform_reference"], "uniform guessing", INK["muted"]),
+                      (ctrl["C1_unigram_train"], "unigram baseline", INK["muted"]),
+                      (ctrl["C4_trigram_train"], "trigram baseline", INK["secondary"])]:
         ax.axhline(y, color=c, lw=1.0 if "trigram" in lab else 0.7,
                    ls=(0, (4, 2)) if "trigram" in lab else (0, (2, 2)), zorder=2)
-        ax.text(steps.min() * 0.9, y, f"{lab}  {y:.3f}", fontsize=6.8,
-                color=INK["secondary"], va="bottom", ha="left")
+        ax.text(steps.max(), y, f"{lab}  {y:.3f}", fontsize=6.8,
+                color=INK["secondary"], va="bottom", ha="right")
 
-    ax.plot(steps, tr, color=TRAIN_C, lw=1.0, alpha=0.55, label="train (batch)", zorder=3)
+    ax.plot(steps, tr, color=TRAIN_C, lw=1.0, alpha=0.55, label="training batch", zorder=3)
     ax.plot(steps, va, color=VAL_C, lw=1.8, marker="o", ms=3.2,
             label="validation", zorder=4)
 
@@ -68,15 +68,15 @@ def main(cfg_path="configs/train_dev.yaml"):
     ax.plot([steps[bi]], [best], marker="o", ms=6, mfc="none", mec=VAL_C,
             mew=1.4, zorder=5)
     crossed = best < ctrl["C4_trigram_train"]
-    ax.annotate(f"best val {best:.3f}" + ("  — below the bar" if crossed else "  — ABOVE the bar"),
-                xy=(steps[bi], best), xytext=(0.30, 0.18), textcoords="axes fraction",
+    ax.annotate(f"best validation NLL {best:.3f}" + ("  (below trigram)" if crossed else "  (above trigram)"),
+                xy=(steps[bi], best), xytext=(0.36, 0.36), textcoords="axes fraction",
                 fontsize=7.5, color=INK["primary"],
                 arrowprops=dict(arrowstyle="-", lw=0.7, color=INK["muted"]))
 
-    ax.set_xlabel(f"optimiser step   (x {ev_per_step:,} events per step)")
+    ax.set_xlabel(f"training step   ({ev_per_step:,} events per step)")
     ax.set_ylabel("NLL, nats per event")
-    ax.set_title(f"S->S baseline, {cfg['train_venue']} -> {cfg['train_venue']}  "
-                 f"({variant}, {hist['params']:,} params)",
+    ax.set_title(f"Baseline model trained and evaluated on {cfg['train_venue'].capitalize()}  "
+                 f"({hist['params']/1e6:.1f}M parameters)",
                  loc="left", color=INK["primary"], pad=8)
     ax.grid(True, color=INK["grid"], linewidth=0.5)
     ax.set_axisbelow(True)
@@ -91,12 +91,9 @@ def main(cfg_path="configs/train_dev.yaml"):
     sec.tick_params(labelsize=6.8, colors=INK["secondary"])
 
     fig.text(0.005, -0.06,
-             f"Reference lines are the controls on the VALIDATION split — the same split "
-             f"the curve is scored on, at identical positions. The run covers "
-             f"{hist['epochs_equiv']:.2f} of one pass\nover the training split "
-             f"({hist['elapsed_s']/60:.0f} min on 6 CPU cores): a gate check, not the "
-             f"converged headline run PLAN.md budgets at <= 8 GPU-hours. The gate itself "
-             f"is scored on test.",
+             f"Baseline lines are measured on the validation split, the same split as the curve. "
+             f"The run is {hist['epochs_equiv']:.2f} pass over the training data\n"
+             f"({hist['elapsed_s']/3600:.1f} h on a 6-core CPU).",
              fontsize=6.5, color=INK["secondary"], ha="left", va="top")
     fig.tight_layout()
 
